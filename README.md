@@ -1,4 +1,4 @@
-# interactor-voice
+# interactor-voice-guest
 
 Voice as sequenced Opus packets in a godot-sandbox guest, with a concealed frame for each lost packet.
 
@@ -28,6 +28,10 @@ godot --headless --path project --script "$PWD/tests/gate_voice_loopback.gd" ++ 
 ```
 
 The loopback gate sends a 1 kHz tone through the guest with nothing lost and checks the frame count, the decoder's counts and the SNR. Each control must fail it. The `guest` workflow builds `voice.elf` from source and runs the harness and the gate, with their controls, on the ELF it built.
+
+## Status
+
+The `guest` workflow builds both precisions, runs the harness and the loopback gate with their controls, and releases from `main`.
 
 ## Licence
 
