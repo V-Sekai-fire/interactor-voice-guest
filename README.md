@@ -8,6 +8,12 @@ Voice as sequenced Opus packets in a godot-sandbox guest, with a concealed frame
 
 ## Build and run
 
+```sh
+tools/build.sh --precision double --out build
+```
+
+This writes one ELF for the precision, single or double, with a list of the commits it was built against and the licences of what is linked into it. It finds `contract-runtime-guest` and `repository-riscv64-sysroot` through `GUEST_RUNTIME_ROOT` and `RISCV64_SYSROOT`, or under `WEFT_ROOT`, the goal manifest's workspace.
+
 With a `clang++` that has a riscv64 target on `PATH` (the sysroot's pixi environment has one), a `repository-riscv64-sysroot` checkout, and a `contract-runtime-guest` checkout at `../../2-contract/guest-runtime` or named by `GUEST_RUNTIME_ROOT`:
 
 ```sh
