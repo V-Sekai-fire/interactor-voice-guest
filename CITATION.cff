@@ -1,11 +1,11 @@
 cff-version: 1.2.0
 message: If you use this code, cite it and the codec it carries.
-title: interactor-voice (voice.elf)
+title: interactor-voice-guest
 type: software
 authors:
   - name: K. S. Ernest (iFire) Lee
 license: MIT
-repository-code: https://github.com/V-Sekai-fire/interactor-voice
+repository-code: https://github.com/V-Sekai-fire/interactor-voice-guest
 references:
   - type: software
     title: Opus 1.6.1 (vendor/opus, the classic float codec without its neural extensions)
