@@ -8,7 +8,7 @@ Voice as sequenced Opus packets in a godot-sandbox guest, with a concealed frame
 
 ## Build and run
 
-With a `clang++` that has a riscv64 target on `PATH` (the sysroot's pixi environment has one), a `repository-riscv64-sysroot` checkout, and a `contract-guest-runtime` checkout at `../../2-contract/guest-runtime` or named by `GUEST_RUNTIME_ROOT`:
+With a `clang++` that has a riscv64 target on `PATH` (the sysroot's pixi environment has one), a `repository-riscv64-sysroot` checkout, and a `contract-runtime-guest` checkout at `../../2-contract/guest-runtime` or named by `GUEST_RUNTIME_ROOT`:
 
 ```sh
 RISCV64_SYSROOT=<repository-riscv64-sysroot> ./build.sh

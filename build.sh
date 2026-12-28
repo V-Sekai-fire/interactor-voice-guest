@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Build voice.elf into project/.
 #
-#   RISCV64_SYSROOT=<repository-riscv64-sysroot> [GUEST_RUNTIME_ROOT=<contract-guest-runtime>] [PRECISION=single|double] ./build.sh
+#   RISCV64_SYSROOT=<repository-riscv64-sysroot> [GUEST_RUNTIME_ROOT=<contract-runtime-guest>] [PRECISION=single|double] ./build.sh
 #
 # Needs cmake, ninja, a clang++ with a riscv64 target (the sysroot's pixi environment has one), the
-# repository-riscv64-sysroot checkout, and the contract-guest-runtime checkout, by default at
+# repository-riscv64-sysroot checkout, and the contract-runtime-guest checkout, by default at
 # ../../2-contract/guest-runtime as the goal manifest lays it out. No V extension: the Linux addon
 # traps on vector code. PRECISION is single or double (default double): the addon refuses a guest
 # whose Variant size differs from its own, so each engine precision needs its own ELF.
