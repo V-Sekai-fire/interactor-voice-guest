@@ -40,7 +40,7 @@ jobs:
           path: weft/3-interactor/voice
       - uses: actions/checkout@v4
         with:
-          repository: V-Sekai-fire/contract-guest-runtime
+          repository: V-Sekai-fire/contract-runtime-guest
           ref: ${{ env.GUEST_RUNTIME_SHA }}
           path: weft/2-contract/guest-runtime
       - uses: actions/checkout@v4
@@ -67,10 +67,8 @@ jobs:
       - name: Build voice.elf
         working-directory: weft/3-interactor/voice
         env:
-          RISCV64_SYSROOT: ${{ github.workspace }}/weft/5-repository/riscv64-sysroot
-          BUILD_DIR: ${{ runner.temp }}/build
-          PRECISION: ${{ matrix.precision }}
-        run: ./build.sh
+          WEFT_ROOT: ${{ github.workspace }}/weft
+        run: tools/build.sh --precision ${{ matrix.precision }} --out "$GITHUB_WORKSPACE/out"
       - name: The ELF is an rv64gc guest of the matrix precision, symbols kept, no build paths
         working-directory: weft/3-interactor/voice
         env:
@@ -89,8 +87,6 @@ jobs:
           done
           test "$(strings "$E" | grep -c "$GITHUB_WORKSPACE")" = 0
           sha256sum "$E"
-      - name: Name the ELF by its precision
-        run: cp weft/3-interactor/voice/project/voice.elf "weft/3-interactor/voice/project/voice.${{ matrix.precision }}.elf"
       - name: Compare with the tracked voice.elf
         if: matrix.precision == 'double'
         run: |
@@ -103,8 +99,10 @@ jobs:
           fi
       - uses: actions/upload-artifact@v4
         with:
-          name: voice-elf-${{ matrix.precision }}-${{ github.sha }}
-          path: weft/3-interactor/voice/project/voice.${{ matrix.precision }}.elf
+          name: guest-elf-${{ matrix.precision }}-${{ github.sha }}
+          path: |
+            ${{ github.workspace }}/out/*.elf
+            ${{ github.workspace }}/out/*.elf.*.txt
           if-no-files-found: error
 
   gate:
@@ -116,7 +114,7 @@ jobs:
       - name: The built double voice.elf in place of the tracked one
         uses: actions/download-artifact@v4
         with:
-          name: voice-elf-double-${{ github.sha }}
+          name: guest-elf-double-${{ github.sha }}
           path: project
       - run: mv project/voice.double.elf project/voice.elf
       - name: The pinned engine and addon, checked against their release's SHA256SUMS
@@ -188,17 +186,10 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          pattern: voice-elf-*-${{ github.sha }}
+          pattern: guest-elf-*-${{ github.sha }}
           path: elfs
           merge-multiple: true
       - name: The release, tagged with the commit's Go pseudo-version
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          when=$(date -u -d "@$(git show -s --format=%ct "$GITHUB_SHA")" +%Y%m%d%H%M%S)
-          tag="v0.0.0-$when-${GITHUB_SHA:0:12}"
-          (cd elfs && sha256sum voice.single.elf voice.double.elf > SHA256SUMS && cat SHA256SUMS)
-          if gh release view "$tag" >/dev/null 2>&1; then echo "$tag exists"; exit 0; fi
-          gh release create "$tag" --target "$GITHUB_SHA" --title "voice guest $tag, single and double precision" \
-            --notes "voice.single.elf and voice.double.elf built from $GITHUB_SHA; sha256 in SHA256SUMS." \
-            elfs/voice.single.elf elfs/voice.double.elf elfs/SHA256SUMS
+        run: tools/release.sh elfs
